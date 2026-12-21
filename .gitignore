@@ -11,3 +11,4 @@ data
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+.haggle-site-id

@@ -13,7 +13,7 @@ interface RouteContext {
 export async function POST(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
-    const mission = getMission(id);
+    const mission = await getMission(id);
     if (!mission) {
       return NextResponse.json({ error: "Mission not found." }, { status: 404 });
     }
@@ -32,7 +32,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const updated = approveDeal(mission, conversationId);
-    saveMission(updated);
+    await saveMission(updated);
     return NextResponse.json({ mission: toPublicMission(updated) });
   } catch (error) {
     if (error instanceof AgentError) {

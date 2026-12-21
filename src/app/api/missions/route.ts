@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const missions = listMissions().map(summarizeMission);
+    const missions = (await listMissions()).map(summarizeMission);
     return NextResponse.json({ missions });
   } catch (error) {
     console.error("[haggle] GET /api/missions failed", error);
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       mode === "reverb"
         ? await createReverbMission(requestText, Math.round(budgetValue))
         : await createMission(requestText, Math.round(budgetValue));
-    saveMission(mission);
+    await saveMission(mission);
     return NextResponse.json(
       { mission: toPublicMission(mission) },
       { status: 201 },

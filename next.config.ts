@@ -21,4 +21,20 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default async function config(): Promise<NextConfig> {
+  // Freebuff Sites gives the dev server local D1 bindings. The local Node
+  // server uses its SQLite file instead, so this setup only runs in dev.
+  if (process.env.NODE_ENV === "development") {
+    try {
+      const { initOpenNextCloudflareForDev } = await import(
+        "@opennextjs/cloudflare"
+      );
+      await initOpenNextCloudflareForDev({
+        configPath: "./freebuff.wrangler.jsonc",
+      });
+    } catch (error) {
+      console.warn("[haggle] Could not load local Sites bindings:", error);
+    }
+  }
+  return nextConfig;
+}

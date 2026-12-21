@@ -1,0 +1,43 @@
+# Runs Haggle and Ollama together on one machine. Free, no API keys.
+#
+# 1. docker compose up -d --build
+# 2. docker compose exec ollama ollama pull gpt-oss:20b
+# 3. Open http://localhost:3000
+#
+# The model download is about 14 GB. On an NVIDIA GPU, install the NVIDIA
+# Container Toolkit and uncomment the deploy block under the ollama service.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      # Haggle's prompts need more than Ollama's 4k default.
+      OLLAMA_CONTEXT_LENGTH: "16384"
+    volumes:
+      - ollama-models:/root/.ollama
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  haggle:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      LLM_PROVIDER: local
+      LOCAL_LLM_URL: http://ollama:11434/v1
+      LOCAL_LLM_MODEL: gpt-oss:20b
+      LOCAL_LLM_TIMEOUT_MS: "180000"
+    volumes:
+      - haggle-data:/app/data
+    depends_on:
+      - ollama
+
+volumes:
+  ollama-models:
+  haggle-data:

@@ -1,0 +1,14 @@
+node_modules
+.next
+data
+screens
+cache
+.git
+.env
+.env.local
+.env.*.local
+freebuff-sites-build
+.open-next
+.wrangler
+*.log
+*.tsbuildinfo
